@@ -1,0 +1,28 @@
+<section id="reviews" class="purelane-reviews" data-purelane-reviews data-section-id="{{ section.id }}">
+  <div class="purelane-content-wrap">
+    <div class="purelane-reviews__head purelane-reveal" data-purelane-reveal>
+      <span class="purelane-kicker">{{ section.settings.kicker | escape }}</span>
+      <span class="purelane-reviews__aggregate"><span aria-label="{{ section.settings.rating }} out of 5 stars">★★★★★</span><b>{{ section.settings.rating | escape }}</b> {{ section.settings.review_count | escape }}</span>
+      <div class="purelane-reviews__aggregate">{{ section.settings.homes_text }}</div>
+    </div>
+  </div>
+  <h2 class="visually-hidden">{{ section.settings.accessible_heading | escape }}</h2>
+  <div class="purelane-reviews__rail" aria-label="Customer reviews">
+    <div class="purelane-reviews__track">
+      {%- for repeat in (1..2) -%}
+        {%- for block in section.blocks -%}
+          <article class="purelane-review-card pl-glass"{% if repeat == 1 %} {{ block.shopify_attributes }}{% else %} aria-hidden="true"{% endif %}>
+            <div class="purelane-review-card__stars" aria-label="{{ block.settings.rating }} out of 5 stars">★★★★★</div>
+            <h3>{{ block.settings.title | escape }}</h3>
+            <p>{{ block.settings.review | escape }}</p>
+            <div class="purelane-review-card__who">{% render 'purelane-icon', name: 'check' %}<b>{{ block.settings.author | escape }}</b>{% if block.settings.product_label != blank %}<span>· {{ block.settings.product_label | escape }}</span>{% endif %}</div>
+          </article>
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{"name":"Purelane reviews rail","tag":"section","class":"section-purelane-reviews","settings":[{"type":"text","id":"kicker","label":"Kicker","default":"That's what they said"},{"type":"text","id":"accessible_heading","label":"Accessible heading","default":"Customer reviews"},{"type":"text","id":"rating","label":"Aggregate rating","default":"4.8"},{"type":"text","id":"review_count","label":"Review count text","default":"from 8,000+ reviews"},{"type":"richtext","id":"homes_text","label":"Homes text","default":"<p>Loved by <strong>12 lakh+</strong> homes</p>"}],"blocks":[{"type":"review","name":"Review","settings":[{"type":"range","id":"rating","label":"Rating","min":1,"max":5,"step":1,"default":5},{"type":"text","id":"title","label":"Title","default":"Works like a charm"},{"type":"textarea","id":"review","label":"Review","default":"Finally an eco option that cleans as well as the chemical detergent I used for years, and it smells better."},{"type":"text","id":"author","label":"Author","default":"Anita"},{"type":"text","id":"product_label","label":"Product label","default":"Laundry detergent"}]}],"presets":[{"name":"Purelane reviews rail","blocks":[{"type":"review"},{"type":"review","settings":{"title":"Best dishwash ever","author":"Priya","product_label":"Dishwash gel"}},{"type":"review","settings":{"title":"Great product, great packaging","author":"Sunita","product_label":"Liquid handwash"}},{"type":"review","settings":{"title":"Dog friendly","author":"Rohit S.","product_label":"Floor cleaner"}},{"type":"review","settings":{"title":"Sparkling taps again","author":"Verified buyer","product_label":"Tap cleaner"}}]}]}
+{% endschema %}

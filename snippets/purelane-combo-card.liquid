@@ -1,0 +1,9 @@
+{% liquid
+  assign total = 0
+  assign compare = 0
+  assign product_count = 0
+%}
+<article class="purelane-combo-card pl-glass{% if block.settings.featured %} is-featured{% endif %}" {{ block.shopify_attributes }}>
+  <div class="purelane-combo-card__tray"><div class="purelane-combo-card__stack">{% for n in (1..3) %}{% assign key = 'product_' | append: n %}{% assign caption_key = 'caption_' | append: n %}{% assign product = block.settings[key] %}{% if product != blank %}{% assign total = total | plus: product.price %}{% assign comparison = product.compare_at_price | default: product.price %}{% assign compare = compare | plus: comparison %}{% assign product_count = product_count | plus: 1 %}{% if product_count > 1 %}<b>+</b>{% endif %}<div><a href="{{ product.url }}">{% render 'purelane-product-media', product: product, class: 'purelane-combo-card__media', sizes: '120px' %}</a><span>{{ block.settings[caption_key] | escape }}</span></div>{% endif %}{% endfor %}</div>{% assign saving = compare | minus: total %}{% if saving > 0 %}<span class="purelane-save">You save {{ saving | money }}</span>{% endif %}{% if block.settings.flag != blank %}<span class="purelane-flag">{{ block.settings.flag | escape }}</span>{% endif %}</div>
+  <div class="purelane-combo-card__body"><h3>{{ block.settings.title | escape }}</h3>{% if product_count > 0 %}<span class="purelane-count">{{ product_count }} products</span>{% endif %}<p>{{ block.settings.copy | escape }}</p><div class="purelane-price-row">{% if total > 0 %}<strong>{{ total | money }}</strong>{% endif %}{% if compare > total %}<s>{{ compare | money }}</s>{% endif %}</div><small>{{ block.settings.note | escape }}</small>{% render 'purelane-button', label: block.settings.cta_label, link: block.settings.cta_link, style: block.settings.button_style, arrow: true %}</div>
+</article>

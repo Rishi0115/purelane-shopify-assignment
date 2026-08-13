@@ -1,0 +1,6 @@
+{% comment %} Accepts: label, link, style (primary/ghost), small, arrow {% endcomment %}
+{%- if label != blank -%}
+  <a{% if link != blank %} href="{{ link }}"{% else %} role="link" aria-disabled="true"{% endif %} class="pl-button pl-button--{{ style | default: 'primary' }}{% if small %} pl-button--small{% endif %}">
+    <span>{{ label | escape }}</span>{% if arrow %}{% render 'purelane-icon', name: 'arrow' %}{% endif %}
+  </a>
+{%- endif -%}

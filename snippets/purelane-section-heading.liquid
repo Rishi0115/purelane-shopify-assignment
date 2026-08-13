@@ -1,0 +1,7 @@
+{% comment %} Accepts: kicker, heading, copy, rule, align {% endcomment %}
+<div class="purelane-section-heading{% if align == 'left' %} purelane-section-heading--left{% endif %}">
+  {% if kicker != blank %}<span class="purelane-kicker">{{ kicker | escape }}</span>{% endif %}
+  {% if heading != blank %}<h2 class="purelane-heading">{{ heading | escape | newline_to_br }}</h2>{% endif %}
+  {% if rule %}<div class="purelane-rule purelane-rule--center"><i></i>{% render 'purelane-icon', name: 'leaf' %}<i></i></div>{% endif %}
+  {% if copy != blank %}<div class="purelane-section-heading__copy">{{ copy }}</div>{% endif %}
+</div>

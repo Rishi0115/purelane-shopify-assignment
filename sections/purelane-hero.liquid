@@ -1,0 +1,131 @@
+{%- liquid
+  assign offer_blocks = section.blocks | where: 'type', 'offer'
+  assign promise_blocks = section.blocks | where: 'type', 'promise'
+-%}
+
+<section id="purelane-hero-{{ section.id }}" class="purelane-hero" data-purelane-hero data-section-id="{{ section.id }}">
+  <div class="purelane-hero__scene" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="purelane-hero__water" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="purelane-hero__wrap">
+    {%- if promise_blocks.size > 0 -%}
+      <aside class="purelane-hero__promise-rail pl-glass" aria-label="{{ section.settings.promises_label | escape }}">
+        {%- for block in promise_blocks limit: 3 -%}
+          <div class="purelane-promise" {{ block.shopify_attributes }}>
+            <span class="purelane-promise__icon">{% render 'purelane-icon', name: block.settings.icon %}</span>
+            <span>{{ block.settings.text | escape | newline_to_br }}</span>
+          </div>
+        {%- endfor -%}
+      </aside>
+    {%- endif -%}
+
+    <div class="purelane-hero__copy">
+      <h1 class="purelane-display purelane-reveal is-visible">{{ section.settings.heading | escape | newline_to_br }}{% if section.settings.accent_heading != blank %}<br><span>{{ section.settings.accent_heading | escape }}</span>{% endif %}</h1>
+      <div class="purelane-rule purelane-reveal" data-delay="1"><i></i>{% render 'purelane-icon', name: 'leaf' %}<i></i></div>
+      {%- if section.settings.copy != blank -%}<div class="purelane-hero__lede purelane-reveal" data-delay="2">{{ section.settings.copy }}</div>{%- endif -%}
+      <div class="purelane-hero__actions purelane-reveal" data-delay="3">
+        {% render 'purelane-button', label: section.settings.primary_label, link: section.settings.primary_link, style: 'primary', arrow: true %}
+        {% render 'purelane-button', label: section.settings.secondary_label, link: section.settings.secondary_link, style: 'ghost' %}
+      </div>
+      <div class="purelane-hero__promise-strip purelane-reveal" data-delay="4">
+        {%- for block in promise_blocks limit: 3 -%}
+          <div class="pl-glass purelane-promise-strip" {{ block.shopify_attributes }}>
+            {% render 'purelane-icon', name: block.settings.icon %}<span>{{ block.settings.text | escape }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="purelane-hero__product" data-hero-stage>
+      <div class="purelane-hero__slides">
+        {%- for block in offer_blocks limit: 3 -%}
+          {%- liquid
+            assign price = 0
+            assign compare_price = 0
+            for product_key in (1..3)
+              assign key = 'product_' | append: product_key
+              assign offer_product = block.settings[key]
+              if offer_product != blank
+                assign price = price | plus: offer_product.price
+                if offer_product.compare_at_price > offer_product.price
+                  assign compare_price = compare_price | plus: offer_product.compare_at_price
+                else
+                  assign compare_price = compare_price | plus: offer_product.price
+                endif
+              endif
+            endfor
+            assign saving = compare_price | minus: price
+            assign saving_percent = saving | times: 100 | divided_by: compare_price
+          -%}
+          <article class="purelane-hero-slide{% if forloop.first %} is-active{% endif %}" data-hero-slide {{ block.shopify_attributes }}>
+            <div class="purelane-hero-slide__products purelane-hero-slide__products--{{ forloop.index }}">
+              {%- for product_key in (1..3) -%}
+                {%- assign key = 'product_' | append: product_key -%}
+                {%- assign product = block.settings[key] -%}
+                {%- if product != blank -%}
+                  {% render 'purelane-product-media', product: product, class: 'purelane-hero-product-image', sizes: '(min-width: 901px) 45vw, 88vw', loading: 'eager' %}
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if block.settings.product_1 == blank and block.settings.product_2 == blank and block.settings.product_3 == blank and block.settings.image != blank -%}
+                {% render 'purelane-product-media', image: block.settings.image, class: 'purelane-hero-product-image', sizes: '(min-width: 901px) 45vw, 88vw', loading: 'eager' %}
+              {%- endif -%}
+            </div>
+            <div class="purelane-offer-price pl-glass">
+              <span class="purelane-offer-price__label">{{ block.settings.label | escape }}</span>
+              <span class="purelane-offer-price__value">
+                {%- if price > 0 -%}<strong>{{ price | money }}</strong>{%- endif -%}
+                {%- if compare_price > price and price > 0 -%}<s>{{ compare_price | money }}</s>{%- endif -%}
+              </span>
+              {%- if saving > 0 -%}<span class="purelane-offer-price__saving">{{ saving_percent }}% off</span>{%- endif -%}
+            </div>
+          </article>
+        {%- else -%}
+          <article class="purelane-hero-slide is-active"><div class="purelane-hero-slide__products purelane-hero-slide__products--1">{{ 'product-1' | placeholder_svg_tag: 'purelane-hero-product-image purelane-hero-product-image--placeholder' }}</div></article>
+        {%- endfor -%}
+      </div>
+      {%- if offer_blocks.size > 1 -%}
+        <div class="purelane-hero__dots" role="group" aria-label="Hero offers">
+          {%- for block in offer_blocks limit: 3 -%}<button type="button" class="{% if forloop.first %}is-active{% endif %}" data-hero-dot aria-label="Show offer {{ forloop.index }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"></button>{%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane hero",
+  "tag": "section",
+  "class": "section-purelane-hero",
+  "settings": [
+    {"type":"textarea","id":"heading","label":"Heading","default":"Clean\nThat"},
+    {"type":"text","id":"accent_heading","label":"Accent heading","default":"Lasts"},
+    {"type":"richtext","id":"copy","label":"Copy","default":"<p>Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.</p>"},
+    {"type":"text","id":"primary_label","label":"Primary button label","default":"Shop now"},
+    {"type":"url","id":"primary_link","label":"Primary button link"},
+    {"type":"text","id":"secondary_label","label":"Secondary button label","default":"How it works"},
+    {"type":"url","id":"secondary_link","label":"Secondary button link"},
+    {"type":"text","id":"promises_label","label":"Promise rail label","default":"Product promises"}
+  ],
+  "blocks": [
+    {"type":"promise","name":"Promise","limit":3,"settings":[
+      {"type":"select","id":"icon","label":"Icon","default":"leaf","options":[{"value":"leaf","label":"Leaf"},{"value":"shield","label":"Shield"},{"value":"no-chemicals","label":"No chemicals"}]},
+      {"type":"textarea","id":"text","label":"Text","default":"Plant\npowered"}
+    ]},
+    {"type":"offer","name":"Offer slide","limit":3,"settings":[
+      {"type":"text","id":"label","label":"Offer label","default":"Single bottle"},
+      {"type":"product","id":"product_1","label":"Product 1"},
+      {"type":"product","id":"product_2","label":"Product 2"},
+      {"type":"product","id":"product_3","label":"Product 3"},
+      {"type":"image_picker","id":"image","label":"Fallback image"}
+    ]}
+  ],
+  "presets": [{"name":"Purelane hero","blocks":[
+    {"type":"promise","settings":{"icon":"leaf","text":"Plant\npowered"}},
+    {"type":"promise","settings":{"icon":"shield","text":"Safe for\nkids & pets"}},
+    {"type":"promise","settings":{"icon":"no-chemicals","text":"Zero harsh\nchemicals"}},
+    {"type":"offer","settings":{"label":"Single bottle"}},
+    {"type":"offer","settings":{"label":"Any 2 products"}},
+    {"type":"offer","settings":{"label":"Any 3 products"}}
+  ]}]
+}
+{% endschema %}
